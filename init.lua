@@ -765,6 +765,17 @@ require('lazy').setup({
           gopls = {},
           -- pyright = {},
           eslint = {},
+          -- Regal is the Rego linter running as a language server: its diagnostics (lint rules
+          -- + opa parse/compile errors) are the Rego linting, so it is not in nvim-lint too.
+          -- Formatting goes through conform's `opa_fmt` instead.
+          regal = {
+            -- lspconfig roots at the nearest dir containing a `*.rego` file, i.e. the file's own
+            -- package dir, so imports of sibling packages (`data.authz.helpers...`) are reported as
+            -- unresolved. Root at the project instead: `.regal/` config, bundle `.manifest`, or git.
+            root_dir = function(bufnr, on_dir)
+              on_dir(vim.fs.root(bufnr, { '.regal', '.manifest', '.git' }) or vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr)))
+            end,
+          },
           rust_analyzer = {
             settings = {
               ['rust-analyzer'] = {
@@ -875,6 +886,7 @@ require('lazy').setup({
         'prettier', -- Fallback formatter for Markdown
         'clang-format', -- C/C++ formatter (reads .clang-format)
         'gersemi', -- CMake formatter
+        'opa', -- Rego formatter (`opa fmt`)
         -- DAP adapters: installed by Mason, but they are not language servers,
         -- so they must not go in `servers.mason` (that table feeds vim.lsp.enable).
         'cpptools',
@@ -983,6 +995,7 @@ require('lazy').setup({
         objcpp = { 'clang_format' },
         cuda = { 'clang_format' },
         cmake = { 'gersemi' },
+        rego = { 'opa_fmt' },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --
@@ -1156,6 +1169,7 @@ require('lazy').setup({
         'markdown_inline',
         'proto',
         'query',
+        'rego',
         'rust',
         'sql',
         'toml',
