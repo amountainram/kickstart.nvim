@@ -9,6 +9,7 @@ return {
     'nvim-lua/plenary.nvim',
   },
   opts = {
+    terminal_cmd = 'claude --ide',
     terminal = {
       -- Dependency-free built-in terminal split. Set to 'snacks' if you ever
       -- add folke/snacks.nvim for a nicer floating terminal.

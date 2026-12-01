@@ -751,6 +751,12 @@ require('lazy').setup({
       local servers = {
         mason = {
           clangd = {
+            -- --query-driver lets clangd ask the compiler in compile_commands.json for its
+            -- system include paths. Without it clangd picks the newest GCC under
+            -- /usr/lib/gcc, which on Ubuntu can be one whose libstdc++ headers aren't
+            -- installed (e.g. gcc-12 dir present, only libstdc++-11-dev), so <string> etc.
+            -- are "not found".
+            cmd = { 'clangd', '--query-driver=/usr/bin/c++,/usr/bin/cc,/usr/bin/*g++*,/usr/bin/*gcc*,/usr/bin/clang*' },
             filetypes = { 'c', 'cpp', 'objc', 'objcpp', 'cuda' }, -- exclude "proto".
           },
           clojure_lsp = {},
